@@ -36,6 +36,7 @@ test('Static app routes are separate from camera startup', async t => {
   const response = await fetch(h.origin+'/presage/mode');
   assert.deepEqual(await response.json(),{source:'presage'});
   assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.equal(response.headers.get('referrer-policy'),'same-origin');
   assert.match(response.headers.get('permissions-policy'),/microphone=\(\)/);
   assert.equal((await fetch(h.origin+'/presage-client.js')).status,200);
   assert.equal((await fetch(h.origin+'/presage-terms.html')).status,200);

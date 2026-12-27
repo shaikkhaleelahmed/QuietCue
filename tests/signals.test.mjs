@@ -66,14 +66,14 @@ test('Validation failure clears cached face state and blocks input until recover
   assert.equal(h.flags().length,3);
 });
 
-function fakeSDK() {
+function fakeSDK(startError) {
   const events = new Map();
   const calls = [];
   class Fixture {
     constructor(options) { calls.push(['options', options]); }
     on(name, cb) { events.set(name,cb); }
     useCamera(camera) { calls.push(['camera',camera]); }
-    start() { calls.push(['start']); }
+    start() { calls.push(['start']); if (startError) throw startError; }
     async stopAsync() { calls.push(['stop']); }
     async destroy() { calls.push(['destroy']); }
   }
@@ -126,6 +126,18 @@ test('Native errors are sanitized and one failure creates only one release reque
   assert.equal(h.finishCount(),1);
   assert.match(h.out.at(-1).message,/credits/);
   assert.doesNotMatch(JSON.stringify(h.out),/do-not-send-this|synthetic-test-fixture/);
+});
+
+test('Synchronous startup errors use known numeric codes and hide native details', async t => {
+  for (const [code, expected] of [[2,/authentication failed/], [7,/Camera unavailable/], [99,/startup failed/]]) {
+    const h = fakeSDK(Object.assign(new Error('private-native-detail'), {code}));
+    t.after(h.release);
+    await Promise.resolve();
+    assert.equal(h.finishCount(),1);
+    assert.equal(h.out.at(-1).state,'error');
+    assert.match(h.out.at(-1).message,expected);
+    assert.doesNotMatch(JSON.stringify(h.out),/private-native-detail|synthetic-test-fixture/);
+  }
 });
 
 test('Missing key never imports native binding', async () => {
