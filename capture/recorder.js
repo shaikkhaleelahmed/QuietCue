@@ -19,7 +19,7 @@ export function isQuietCueTab(track, handle, origin) {
 }
 
 export function chooseFormat(Recorder) {
-  return ['video/mp4;codecs=avc1.42001f', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm']
+  return ['video/mp4', 'video/webm;codecs=vp8', 'video/webm']
     .find(type => Recorder.isTypeSupported(type));
 }
 
