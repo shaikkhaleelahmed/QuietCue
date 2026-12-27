@@ -3,12 +3,13 @@ const $=id=>document.getElementById(id), set=(id,text)=>{if($(id).textContent!==
 const demoText="Some words need a little more time.\nEspecially the ones we say for the first time.\nA pause can be a very useful thing.\nIt lets the audience catch up.\nIt gives you space to change your mind.\nTake a moment here.\nWhen you are ready, begin again.\nThe right pace is the one you choose."
 let text=demoText,lines,offsets,total,idx=0,now=-1,version=0,mode='demo',connect=null,backend='offline',running=false,finished=false,phase='',lastTime=0,ts=0,statusText='',blink=null
 const gate=new Quiet.Gate(),take=new Quiet.Take()
+let liveReady=false
 const segments=Array.from({length:42},(_,i)=>{let d=document.createElement('i');$('signal').append(d);return d})
 function chart(high){
   segments.push(segments.shift());$('signal').append(segments.at(-1))
   segments.at(-1).style.height=(high?(16+24*Math.abs(Math.sin(take.elapsed*.007))):4)+'px'
 }
-function resetSignal(){segments.forEach(x=>x.style.height='4px');gate.reset();blink=null}
+function resetSignal(){segments.forEach(x=>x.style.height='4px');gate.reset();blink=null;liveReady=false}
 const two=x=>String(x).padStart(2,'0')
 function words(){
   lines=Quiet.split(text);total=0;offsets=lines.map(l=>{const v=total;total+=l.length;return v})
@@ -49,19 +50,38 @@ function state(title,detail){
   set('hint',detail)
 }
 function buttons(){
-  set('run',finished?'Rehearse again':running?'Pause':take.elapsed?'Resume':mode==='demo'?'Start demo':'Start')
+  const waiting=mode==='live'&&!liveReady
+  $('run').disabled=waiting&&!running
+  set('run',finished?'Rehearse again':running?'Pause':waiting?'Waiting':take.elapsed?'Resume':mode==='demo'?'Start demo':'Start')
   set('live',mode==='live'?'Stop camera':'Connect camera')
-  set('source',mode==='live'?'PRESAGE · LIVE':mode==='demo'?'GUIDED DEMO':'MANUAL PACE')
+  set('source',waiting?'PRESAGE · WAITING':mode==='live'?'PRESAGE · LIVE':mode==='demo'?'GUIDED DEMO':'MANUAL PACE')
   document.body.dataset.live=String(mode==='live')
   $('emergency').hidden=mode!=='live'
   set('privacy',mode==='live'?'Camera session · No mic':'Camera off · No mic')
-  set('notice',mode==='demo'?'Simulated input · no camera or microphone needed':mode==='live'?'Local Presage session · no audio recording':'Constant speed · camera is off')
+  if(mode==='live')showFlags()
+  else set('notice',mode==='demo'?'Simulated input · no camera or microphone needed':'Constant speed · camera is off')
   $('demoMode').setAttribute('aria-pressed',String(mode==='demo'))
   $('manualMode').setAttribute('aria-pressed',String(mode==='manual'))
 }
+function showFlags(){
+  const flag=value=>typeof value==='boolean'?(value?'yes':'no'):'—'
+  set('notice','SmartSpectra · talking '+flag(gate.sample)+' · blink '+flag(blink)+' · No microphone')
+}
+function refreshLive(t){
+  // A valid false means silence. Unknown or expired input must freeze BOTH clocks.
+  gate.ready(t)
+  const fresh=typeof gate.sample==='boolean'
+  if(!fresh){blink=null;lastTime=0}
+  if(liveReady!==fresh){
+    liveReady=fresh;lastTime=0;buttons()
+    if(fresh&&!running)state('Live signal ready',take.elapsed?'Press Resume when ready.':'Press Start, then read at your own pace.')
+  }
+  if(!fresh)state('Waiting for signal',statusText||'Look towards the camera in even light. Both counters wait for a stable signal.')
+}
 function reset(){
   take.restart();running=false;finished=false;idx=-1;now=-1;lastTime=0;resetSignal()
-  state('Ready to rehearse',mode==='demo'?'Play a sample pause. Watch how the current word stays in place, then picks up again.':mode==='live'?'Press Start to begin. The script follows visible speech activity.':'Start a steady pace. Use Space to hold or resume.')
+  if(mode==='live')refreshLive(performance.now())
+  else state('Ready to rehearse',mode==='demo'?'Play a sample pause. Watch how the current word stays in place, then picks up again.':'Start a steady pace. Use Space to hold or resume.')
   buttons();showCue()
 }
 function disconnect(){
@@ -76,23 +96,24 @@ function endLive(msg){
   state('Camera stopped',msg);set('notice',msg)
 }
 function toggle(){
+  if(mode==='live'&&!running){refreshLive(performance.now());if(!liveReady)return}
   if(finished)reset()
   running=!running;lastTime=0
   if(!running)state('On pause','Your place is saved. Resume when ready.')
   buttons()
 }
 function step(t){
-  if(running){
+  if(mode==='live')refreshLive(t)
+  if(running&&(mode!=='live'||liveReady)){
     let dt=lastTime?t-lastTime:0;lastTime=t
     if(mode==='demo')gate.push(Quiet.sample(take.elapsed),t)
-    const active=mode==='manual'||gate.ready(t)
+    const active=mode==='manual'||(mode==='live'?gate.open:gate.ready(t))
     take.step(dt,Number($('speed').value),active)
     if(t-ts>92){chart(active);ts=t}
     if(mode==='manual')state('Steady pace','Manual mode keeps scrolling. Space pauses immediately.')
     else if(gate.phase==='waiting')state('Holding your place',statusText||'Waiting for a fresh face signal. No movement until speech is visible.')
     else if(active)state('Moving with you',mode==='demo'?'Simulated speech is on. Both pace bars advance.':'Visible speech activity. The highlighted word follows your selected speed.')
     else state('Holding your place',mode==='demo'?'The demo speaker paused. Only the constant-speed bar keeps moving.':'No visible speech. Your place is held until you start again.')
-    if(mode==='live')set('notice','SmartSpectra · talking '+(gate.sample===null?'—':gate.sample?'yes':'no')+' · blink '+(blink===null||gate.phase==='waiting'?'—':blink?'yes':'no')+' · No microphone')
     if(take.cursor>=total){
       running=false;finished=true
       if(mode==='live')endLive('Camera released at end of take.')
@@ -159,13 +180,18 @@ $('startLive').onclick=async()=>{
  if(!api||backend!=='presage'||!$('consent').checked)return
  $('permission').close();choose('live');let my=version
  const c=api.createPresage({
-  onSignal:s=>{if(my===version&&s.source==='presage'){gate.push(s.talking,performance.now());blink=s.blinking}},
+  onSignal:s=>{
+   if(my!==version||s.source!=='presage')return
+   const t=performance.now()
+   if(t-gate.last>700)lastTime=0
+   gate.push(s.talking,t);blink=s.blinking
+   refreshLive(t);showFlags()
+  },
   onStatus:s=>{
    if(my!==version)return
    if(s.state==='error'||s.state==='stopped'){endLive(s.message);return}
-   statusText=s.message
-   if(s.state!=='ready')gate.reset()
-   if(!running)state('Camera session',s.message)
+   statusText=s.state==='ready'?'':s.message
+   if(s.state!=='ready'){gate.reset();refreshLive(performance.now());showFlags()}
   }})
  connect=c
  try{await c.start({consent:true})}catch(e){if(my===version)endLive('Camera could not start. Check the local host and permissions.')}

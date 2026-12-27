@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuietCue · Five lines</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",sans-serif;background:#e7ece4;color:#142a23}main{margin:auto;padding:12px;width:min(100%,1500px)}section{max-width:660px;margin:2vh auto;padding:clamp(18px,4vh,38px);background:#fafbf6;border-radius:22px}h1{font-size:clamp(26px,4vh,39px);letter-spacing:-.04em;line-height:1.1;margin:12px 0}h3{font:700 14px Consolas,monospace;letter-spacing:.08em;color:#116652;margin:0}p{margin:12px 0}a{color:#116652}label{display:flex;gap:10px;padding:8px 0;cursor:pointer;align-items:start}input{flex:none;accent-color:#116652;width:20px;height:20px;margin:1px}button,.save{display:inline-block;text-decoration:none;border:none;font:600 17px "Segoe UI",sans-serif;border-radius:11px;padding:13px 22px;cursor:pointer;background:#163e32;color:white}button:disabled{opacity:.45;cursor:auto}#start{width:100%;margin-top:13px}#stop{background:#8c3321}canvas,video{display:block;width:min(100%,calc((100vh - 100px)*16/9));margin:auto;border-radius:16px;max-height:calc(100vh - 100px)}[hidden]{display:none!important}footer{display:flex;align-items:center;justify-content:center;gap:20px;min-height:66px}#why{color:#903919;font-weight:600}.sheet{padding:13px 19px;border-radius:12px;background:#e6f2d4;font-size:17px}#hint{font-size:15px;color:#384f47}#state{text-align:center}
+</style></head><body><main>
+<section id="setup">
+<h3>QuietCue &nbsp; / &nbsp; REHEARSAL STUDIO</h3>
+<h1>Read five lines at your own pace</h1>
+<div class="sheet">When you see <strong>Start reading</strong>, follow the highlight. After “Especially the ones we say for the first time,” <strong>pause for three seconds</strong>. Then continue with “A pause can be a very useful thing.”</div>
+<p id="why" role="alert"></p>
+<div id="notice">
+<p>Face your laptop in even light. SmartSpectra checks speaking and blinking on this computer. QuietCue uses no microphone and saves no camera footage. Press <strong>Stop camera</strong> or leave this tab to end the session.</p>
+<p id="hint">Presage handles authentication and usage. Automatic Insights for eligible measurements use Anthropic and exclude face data, images and audio. Optional telemetry is off. <a href="/presage-terms.html" target="_blank" rel="noreferrer">Privacy, retention and terms</a></p>
+<label><input type="checkbox" id="agree">I’m 18 or older and alone in frame. I agree to camera use and the processing above.</label>
+<label><input type="checkbox" id="save">Record a silent clip of the script and indicators for local review.</label></div>
+<button id="start" disabled>Checking the studio…</button></section>
+<div id="stage" hidden><canvas width="1600" height="900" aria-label="Teleprompter with speech activity and comparison counters"></canvas><footer><strong id="state" role="status"></strong><button id="stop">Stop camera</button></footer></div>
+<div id="review" hidden><video controls playsinline muted></video><footer><strong id="summary"></strong><a class="save" id="download">Save clip</a><button id="retry">New take</button></footer></div>
+</main><script src="pace.js"></script><script type="module" src="take.js"></script></body></html>
