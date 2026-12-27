@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuietCue · Rehearsal studio</title><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><circle cx="18" cy="18" r="14" stroke="currentColor" fill="none" stroke-width="5"/><path d="M17 13v10M23 13v10M25 28l10 9" stroke="currentColor" stroke-width="3"/></svg>QuietCue</div><div class="identity">REHEARSAL STUDIO</div><div class="push"></div><span id="privacy">Camera off · No mic</span><button id="access" title="Privacy and camera information">Privacy</button></header>
+<main>
+<section class="top"><div><div class="tag">SCRIPT &nbsp;/&nbsp; <span id="words"></span></div><h1 id="headline">Opening remarks</h1></div><button id="edit">Edit script</button><div class="push"></div><button id="live" class="green">Connect camera</button></section>
+<div class="grid">
+<section class="stage" id="stage" aria-label="Teleprompter">
+<div class="track"><i id="done"></i></div>
+<div class="stagehead"><span class="chip" id="source">GUIDED DEMO</span><div class="push"></div><span class="tag" id="lineNum">01 / 08</span><button id="emergency" hidden>Stop camera</button><button id="focusMode" title="Toggle focus mode (F)">Focus</button></div>
+<div id="mirrorarea"><div class="side" id="previous"></div><div id="current" aria-live="off"></div><div class="side" id="next"></div></div>
+<div class="cuefoot"><button id="back" title="Previous cue (Left arrow)" aria-label="Previous cue">↤</button><button id="run" class="lime">Start demo</button><button id="forward" title="Next cue (Right arrow)" aria-label="Next cue">↦</button><button id="reset" title="Reset rehearsal">Reset</button><div class="push"></div><output id="clock">00:00</output></div>
+</section>
+<aside>
+<div class="mode"><div class="tag">PACE CONTROL</div><h2 aria-live="polite" id="mode">Ready to rehearse</h2>
+<div id="signal" aria-hidden="true"></div>
+<p id="hint">Play a sample pause. Watch how the current word stays in place, then picks up again.</p>
+<div class="meter"><div>At constant speed <b id="baseline">0</b></div><progress id="timerbar" value="0" max="100"></progress>
+<div>Following you <b id="paced">0</b></div><progress id="pacebar" value="0" max="100"></progress></div>
+<div class="counter"><span>Words held back</span><b id="delta">0</b></div></div>
+<div class="settings">
+<label for="speed">Speaking pace <b id="showSpeed">135 wpm</b></label>
+<input type="range" min="65" max="235" step="5" value="135" id="speed">
+<div class="row"><button id="size" aria-pressed="false">Large type</button><button id="mirror" aria-pressed="false">Mirror</button></div>
+</div></aside>
+</div>
+<section class="strip"><span id="notice" role="status">Simulated input · no camera or microphone needed</span><div class="push"></div><button id="demoMode">Demo</button><button id="manualMode">Manual pace</button></section>
+<section class="below"><div><div class="tag">REHEARSAL NOTES</div><h2>Keep your place.</h2><p>QuietCue moves the script while it sees speech activity. Pause to think, take a sip or wait for applause. No recording or transcript is needed.</p></div>
+<div><h3>What the bars mean</h3><p>Both use the same chosen reading speed. One runs continuously. The other pauses with you. The difference counts words that would have passed during pauses. It does not measure what you said.</p></div>
+<div><h3>Direct control</h3><p><kbd>Space</kbd> start or hold &nbsp; <kbd>←</kbd> <kbd>→</kbd> cue<br><kbd>F</kbd> focus &nbsp; <kbd>Esc</kbd> exit focus<br>Choose manual pace to run without a camera. Change cues at any time.</p></div></section>
+</main>
+<dialog id="editor"><form id="scriptForm"><div class="tag">LOCAL SCRIPT</div><h2>Shape your cues</h2><label>Title<input id="nameInput" type="text" maxlength="64" required></label><label>One phrase per line<textarea id="script" maxlength="20000" rows="10" required></textarea></label><p>Long lines split into short cues. The script stays in this tab and clears on reload. Saving resets this take.</p><div class="row"><button type="button" data-dismiss>Cancel</button><button type="submit" class="green">Use script</button></div></form></dialog>
+<dialog id="permission"><div class="tag">BEFORE GOING LIVE</div><h2>Camera on your terms</h2>
+<p>QuietCue uses Presage SmartSpectra to detect visible speech. It never requests a microphone. Camera frames stay on this computer. A local process relays face activity flags to this tab.</p>
+<p>QuietCue disables optional SDK telemetry. Presage still handles authentication, usage and model delivery. Its policy says eligible measurements go to Presage and Anthropic for automatic AI Insights. Whether a face-only session triggers this is unclear. You cannot disable this during a live session. The policy excludes face data, images, audio and video from Insights. QuietCue supplies no script or prompt and saves no signal log.</p>
+<p>Use it alone. A separate, optional tab recorder can save your visible script and indicators locally. Stop the camera from the top bar. Leaving the tab also ends camera use.</p>
+<p id="cameraNote"></p><p><a id="terms" href="https://presagetech.com/legal/terms-of-service" target="_blank" rel="noopener noreferrer">Presage terms and consent</a> · <a href="https://presagetech.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+<label class="agree"><input type="checkbox" id="consent">I am 18 or older. I consent to camera use and the processing described above, including automatic Insights.</label>
+<div class="row"><button data-dismiss>Close</button><button id="startLive" class="green" disabled>Start camera</button></div></dialog>
+<script src="pace.js"></script><script src="studio.js"></script></body></html>
