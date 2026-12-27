@@ -1,0 +1,19 @@
+{
+  "name": "quietcue-local",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "QuietCue browser host and local Presage camera adapter",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node host.mjs",
+    "demo": "node host.mjs --synthetic",
+    "test": "node --test tests/host.test.mjs tests/signals.test.mjs tests/pace.test.mjs capture/recorder.test.mjs",
+    "verify-sdk": "node verify-sdk.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  }
+}

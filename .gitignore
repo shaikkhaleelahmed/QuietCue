@@ -1,0 +1,12 @@
+node_modules/
+.pnpm-store/
+.pnpm-cache/
+.verify/
+.env
+.env.*
+*.tgz
+*.log
+*.mp4
+*.mov
+*.mkv
+*.webm
