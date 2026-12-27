@@ -183,8 +183,10 @@ export function openCamera(send, finish, {
       reducer.status('waiting', 'Look toward the camera in even light.');
       sdk.start();
       timer = setInterval(() => reducer.expire(), 100);
-    } catch {
-      fail('Camera startup failed. Check the key, desktop camera permission and SDK installation.');
+    } catch (error) {
+      const code = error?.code;
+      const message = Number.isInteger(code) ? errors[code] : undefined;
+      fail(message || 'Camera startup failed. Check the key, desktop camera permission and SDK installation.');
     }
   }
   start();

@@ -1,5 +1,11 @@
 # QuietCue
-A microphone-free rehearsal teleprompter. Take a pause without watching your script disappear. Its two counters show the distance between a steady timer and a prompt that waits for visible speech activity. Neither measures actual reading performance.
+A microphone-free rehearsal teleprompter. Take a pause without watching your script disappear. Its two counters show the distance between a steady timer and a prompt that waits for visible speech activity.
+
+**[Watch the 33-second live rehearsal](https://shaikkhaleelahmed.github.io/QuietCue/) · [Try the guided demo](https://shaikkhaleelahmed.github.io/QuietCue/public/index.html) · [Open the MP4](https://shaikkhaleelahmed.github.io/QuietCue/QuietCue-demo.mp4)**
+
+At 00:13 the highlight holds on “A” in “A pause can be a very useful thing.” QuietCue stays at 16 while the timer advances to 23. Across the full 38-word take the timer reached 50. Both counters track script positions at 135 wpm. They cannot count or check what you said.
+
+The filmed take uses a laptop camera with SmartSpectra. The title and closing results card were added afterwards. The closing figures come from the review screen. The current recorder holds its final frame for one second after disconnecting the camera so that the final counter update appears in new clips.
 
 ## Try the pause in ten seconds
 
@@ -20,7 +26,13 @@ node verify-sdk.mjs
 
 The launcher prompts privately. Never paste a key into the browser or a recording. For a shell without PowerShell scripts, use the instructions in [Integration](INTEGRATION.md). After the host is ready, open [the studio](http://127.0.0.1:4173/). **Connect camera** opens the consent screen. Only an adult alone in frame should consent and start. The host uses the default desktop camera. The browser cannot open a microphone or camera here. **Start** advances the script during visible speech. **Stop camera** ends capture. Pausing the prompt leaves the camera active. Stop it explicitly and close the host when finished.
 
-For an optional silent recording, use [the recording address](http://127.0.0.1:4173/?record=1) and follow the [tab recording guide](capture/README.md). Capture the source label, changing talking flag, a pause, recovery and stopping the camera. Review locally before any sharing. Opening another tab stops the session.
+### Record a five-line demonstration
+
+Open [Five lines](http://127.0.0.1:4173/take.html) after the local host starts. The first checkbox covers adult camera consent. The second separately opts into recording the script and indicators. Press **Start camera**. Wait for **Start reading** and follow the highlight. Pause for three seconds after “Especially the ones we say for the first time.” Continue with “A pause can be a very useful thing.” Watch the two counters move apart during the pause.
+
+This view draws a 1600 × 900 canvas and records that canvas directly. No desktop sharing, camera images or audio enter the video. The counters start together on sustained speech. Both wait through missing data. The camera stops at the end, after 90 seconds, when you leave the tab or when you press **Stop camera** or Escape. A clip stays in browser memory until you start another take or close or reload the tab. **Save clip** downloads a local copy. Delete saved copies from your downloads when finished. No clip is uploaded.
+
+To check the recorder without a camera, start the host with `node host.mjs --synthetic` and open the same Five lines address. The practice clip is labelled throughout. The full editable studio also offers a separate [tab recording option](capture/README.md).
 
 ## How it works
 
@@ -32,6 +44,6 @@ Scripts stay in tab memory. The host never stores frames or saves a signal log. 
 
 ## Reproducibility
 
-The 29 local tests cover timing and stale signals, stream consent, origin checks, shutdown, decoding fixtures, wrong-tab refusal and recorder state. The real Windows SDK can decode a synthetic protobuf without a key or camera. A user must still validate live sensing and native device release on their hardware. The simulated demo cannot establish camera performance.
+The 30 local tests cover timing and stale signals, stream consent, origin checks, shutdown, decoding fixtures, native error reporting, wrong-tab refusal and recorder state. The Windows SDK can decode a synthetic protobuf without a key or camera. Use an actual camera to check live sensing and device release.
 
 AI assistance was used for design, implementation, test generation and review. The SmartSpectra SDK remains under its own terms.
